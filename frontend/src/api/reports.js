@@ -23,3 +23,15 @@ export async function saveMonthlyOpening({ year, month, openingQty, openingRate 
   })
   return data
 }
+
+/** Production by-product rate overrides (per quintal); null = use the lot rate. */
+export async function saveMonthlyByproductRates({ year, month, splitRate, rejectionRate, huskRate }) {
+  const { data } = await api.put('/reports/monthly-summary/byproduct-rates', {
+    year,
+    month,
+    split_rate: splitRate,
+    rejection_rate: rejectionRate,
+    husk_rate: huskRate,
+  })
+  return data
+}

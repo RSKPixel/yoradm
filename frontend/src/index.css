@@ -5485,6 +5485,10 @@ body {
   border-top: 1px solid color-mix(in srgb, var(--muted) 75%, var(--text, #e8e4dc));
 }
 
+.monthly-summary__highlight-row td {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
 .monthly-summary__diff--pos {
   color: #3d9a6a;
 }

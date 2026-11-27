@@ -10,7 +10,8 @@ from app.db.base import Base
 
 
 class OridMonthlyOpening(Base):
-    """Manual Orid Dhall opening stock for the Monthly Summary P&L (50kg bags, rate per quintal)."""
+    """Manual Monthly Summary inputs per month: Orid Dhall opening stock (50kg bags,
+    rate per quintal) and by-product rate overrides (per quintal; NULL = lot rate)."""
 
     __tablename__ = "yoradm_orid_monthly_opening"
     __table_args__ = (
@@ -22,6 +23,9 @@ class OridMonthlyOpening(Base):
     month: Mapped[int] = mapped_column(Integer, nullable=False)
     opening_qty: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     opening_rate: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    split_rate: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    rejection_rate: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    husk_rate: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     updated_by: Mapped[Optional[int]] = mapped_column(
         ForeignKey("yoradm_users.id", ondelete="SET NULL"),
         nullable=True,

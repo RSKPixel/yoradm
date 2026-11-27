@@ -1239,3 +1239,26 @@ def delete_production(db: Session, production_id: int) -> None:
         )
     db.delete(row)
     db.commit()
+
+
+TRADE_STOCK_GROUPS = ("Moong Dhall", "Toor Dhall")
+
+
+def trade_groups_for_month(db: Session, *, year: int, month: int) -> list[dict]:
+    """Moong / Toor Dhall: month purchase and sales totals by Tally stock group."""
+    start = date(year, month, 1)
+    end = date(year, month, monthrange(year, month)[1])
+    purchase_by_group = _month_trade_by_stock_group(
+        db, model=TallySyncPurchase, date_from=start, date_to=end
+    )
+    sales_by_group = _month_trade_by_stock_group(
+        db, model=TallySyncSale, date_from=start, date_to=end, include_discount=True
+    )
+    return [
+        {
+            "stock_group": group,
+            "purchase": _trade_fields_from_group(purchase_by_group, group),
+            "sales": _trade_fields_from_group(sales_by_group, group),
+        }
+        for group in TRADE_STOCK_GROUPS
+    ]

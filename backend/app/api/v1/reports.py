@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query
 
 from app.core.deps import CurrentUser, DbSession
 from app.schemas.monthly_summary import (
+    MonthlyByproductRatesSaveIn,
     MonthlyOpeningOut,
     MonthlyOpeningSaveIn,
     MonthlyOridProductionOut,
@@ -32,6 +33,21 @@ def monthly_summary(
         month=month,
         orid_production=MonthlyOridProductionOut(**clubbed),
         opening=orid_monthly_opening_service.get_opening(db, year=year, month=month),
+        orid_dhall_opening=orid_monthly_opening_service.stock_group_opening(
+            db, year=year, month=month
+        ),
+        pnl=orid_monthly_opening_service.month_pnl(db, year=year, month=month),
+        trade_groups=[
+            {
+                **group,
+                "opening": orid_monthly_opening_service.stock_group_opening(
+                    db, year=year, month=month, stock_group=group["stock_group"]
+                ),
+            }
+            for group in orid_dhall_production_service.trade_groups_for_month(
+                db, year=year, month=month
+            )
+        ],
     )
 
 
@@ -42,6 +58,19 @@ def save_monthly_summary_opening(
     current_user: CurrentUser,
 ) -> MonthlyOpeningOut:
     return orid_monthly_opening_service.save_opening(
+        db,
+        payload,
+        updated_by=current_user.id,
+    )
+
+
+@router.put("/monthly-summary/byproduct-rates", response_model=MonthlyOpeningOut)
+def save_monthly_summary_byproduct_rates(
+    payload: MonthlyByproductRatesSaveIn,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> MonthlyOpeningOut:
+    return orid_monthly_opening_service.save_byproduct_rates(
         db,
         payload,
         updated_by=current_user.id,

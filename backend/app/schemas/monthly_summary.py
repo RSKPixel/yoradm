@@ -1,3 +1,4 @@
+from datetime import date
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
@@ -62,6 +63,10 @@ class MonthlyOpeningOut(BaseModel):
     month: int = Field(ge=1, le=12)
     opening_qty: Optional[float] = None
     opening_rate: Optional[float] = None
+    # By-product rate overrides (per quintal); None = use the month's lot rate.
+    split_rate: Optional[float] = None
+    rejection_rate: Optional[float] = None
+    husk_rate: Optional[float] = None
 
 
 class MonthlyOpeningSaveIn(BaseModel):
@@ -71,11 +76,63 @@ class MonthlyOpeningSaveIn(BaseModel):
     opening_rate: Optional[float] = None
 
 
+class MonthlyByproductRatesSaveIn(BaseModel):
+    year: int = Field(ge=2000, le=2100)
+    month: int = Field(ge=1, le=12)
+    split_rate: Optional[float] = Field(default=None, ge=0)
+    rejection_rate: Optional[float] = Field(default=None, ge=0)
+    husk_rate: Optional[float] = Field(default=None, ge=0)
+
+
+class MonthlyStockOpeningOut(BaseModel):
+    """Orid Dhall stock group opening from tallysync_stockregister (50kg bag equivalents)."""
+
+    as_of: date
+    qty: Optional[float] = None
+    value: Optional[float] = None
+    rate: Optional[float] = None
+
+
+class MonthlyPnlOut(BaseModel):
+    """Tally P&L group totals for the month (tallysync_pnl), positive rupees."""
+
+    direct_expenses: Optional[float] = None
+    # Direct Incomes group; its only ledger is Discount on Purchase.
+    discount_on_purchase: Optional[float] = None
+    # Indirect Expenses group less excluded ledgers (Packing Materials).
+    indirect_expenses: Optional[float] = None
+    indirect_excluded: Optional[float] = None
+    period_from: Optional[date] = None
+    period_to: Optional[date] = None
+
+
+class MonthlyTradeLineOut(BaseModel):
+    """Purchase or sales total for one stock group: 50kg bags, rate per quintal."""
+
+    qty: Optional[float] = None
+    rate: Optional[float] = None
+    value: Optional[float] = None
+    gross_rate: Optional[float] = None
+    gross_value: Optional[float] = None
+
+
+class MonthlyTradeGroupOut(BaseModel):
+    """Traded stock group (Moong Dhall, Toor Dhall): opening, purchase, sales."""
+
+    stock_group: str
+    opening: Optional[MonthlyStockOpeningOut] = None
+    purchase: MonthlyTradeLineOut
+    sales: MonthlyTradeLineOut
+
+
 class MonthlySummaryOut(BaseModel):
     year: int
     month: int = Field(ge=1, le=12)
     orid_production: MonthlyOridProductionOut
     opening: MonthlyOpeningOut
+    orid_dhall_opening: Optional[MonthlyStockOpeningOut] = None
+    pnl: Optional[MonthlyPnlOut] = None
+    trade_groups: List[MonthlyTradeGroupOut] = Field(default_factory=list)
 
 
 class MonthlyRateGroupOut(BaseModel):
